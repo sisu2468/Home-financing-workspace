@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="description" content="Mortgage Suite — affordability and DTI, loan comparison, payment calculator with amortization, and closing cost estimates." />
+  <title>Mortgage Suite — Home financing workspace</title>
+  <link rel="stylesheet" href="styles.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:ital,wght@0,400..800;1,400..800&display=swap" rel="stylesheet" />
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to main content</a>
+
+  <div class="app">
+    <header class="app-header">
+      <div class="app-header__bar wrap">
+        <div class="brand">
+          <span class="brand-mark" aria-hidden="true">
+            <svg width="32" height="32" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <rect width="32" height="32" rx="8" fill="url(#g)"/>
+              <path d="M8 22V10l4.5 6L17 10v12" stroke="rgba(255,255,255,.92)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+              <path d="M20 14h6M23 11v6" stroke="rgba(255,255,255,.55)" stroke-width="1.5" stroke-linecap="round"/>
+              <defs>
+                <linearGradient id="g" x1="4" y1="2" x2="28" y2="30" gradientUnits="userSpaceOnUse">
+                  <stop stop-color="#0f766e"/>
+                  <stop offset="1" stop-color="#134e4a"/>
+                </linearGradient>
+              </defs>
+            </svg>
+          </span>
+          <div class="brand-text">
+            <span class="brand-name">Mortgage Suite</span>
+            <span class="brand-tagline">Home financing workspace</span>
+          </div>
+        </div>
+        <div class="header-meta">
+          <span class="pill pill--muted" title="Figures are illustrative until you connect live product rules.">Estimates</span>
+        </div>
+      </div>
+      <div class="app-nav wrap">
+        <p id="workspace-label" class="sr-only">Workspace sections</p>
+        <div class="tablist" role="tablist" aria-labelledby="workspace-label">
+          <button type="button" role="tab" id="tab-dti" aria-selected="true" aria-controls="panel-dti" tabindex="0">Affordability &amp; DTI</button>
+          <button type="button" role="tab" id="tab-compare" aria-selected="false" aria-controls="panel-compare" tabindex="-1">Compare offers</button>
+          <button type="button" role="tab" id="tab-payment" aria-selected="false" aria-controls="panel-payment" tabindex="-1">Payment &amp; schedule</button>
+          <button type="button" role="tab" id="tab-closing" aria-selected="false" aria-controls="panel-closing" tabindex="-1">Closing costs</button>
+        </div>
+      </div>
+    </header>
+
+    <main id="main" class="app-main wrap">
+      <!-- DTI -->
+      <section id="panel-dti" role="tabpanel" aria-labelledby="tab-dti" class="panel active">
+        <p class="panel-intro">Model back-end and front-end DTI using your income, proposed housing payment, and recurring debts. Adjust the qualifying cap to match your lender’s guidelines.</p>
+        <div class="grid two">
+          <div class="card card--accent">
+            <div class="card-head">
+              <h2>Income &amp; housing</h2>
+            </div>
+            <fieldset class="row">
+              <legend class="sr-only">Income period</legend>
+              <label class="radio-pill">
+                <input type="radio" name="income-period" value="monthly" checked />
+                <span>Monthly income</span>
+              </label>
+              <label class="radio-pill">
+                <input type="radio" name="income-period" value="annual" />
+                <span>Annual income</span>
+              </label>
+            </fieldset>
+            <label for="gross-income">Gross income (<span id="income-period-label">per month</span>)</label>
+            <input id="gross-income" type="number" inputmode="decimal" min="0" step="100" value="8500" aria-describedby="income-hint" />
+            <p id="income-hint" class="hint">Before-tax income from sources you expect the lender to qualify.</p>
+
+            <label for="income-type">Income profile</label>
+            <select id="income-type">
+              <option value="w2">W-2 salary</option>
+              <option value="1099">1099 / contract</option>
+              <option value="rsu">RSU / bonus-heavy</option>
+              <option value="self">Self-employed / production</option>
+              <option value="other">Other / blended</option>
+            </select>
+
+            <label for="proposed-piti">Proposed total housing (PITI + HOA)</label>
+            <input id="proposed-piti" type="number" inputmode="decimal" min="0" step="50" value="2650" />
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <h2>Monthly debts</h2>
+            </div>
+            <p class="hint hint--tight">Recurring obligations reported to credit or verified in underwriting.</p>
+            <div id="debt-rows" class="debt-rows"></div>
+            <button type="button" class="btn secondary" id="add-debt">Add debt line</button>
+          </div>
+        </div>
+
+        <div class="card full card--results">
+          <div class="card-head card-head--row">
+            <h2>Qualifying snapshot</h2>
+            <label class="threshold">
+              <span>Max back-end DTI</span>
+              <input id="dti-max" type="range" min="36" max="50" step="1" value="43" />
+              <span class="mono threshold-value" id="dti-max-label">43%</span>
+            </label>
+          </div>
+          <div class="dti-results">
+            <div class="metric-tile">
+              <p class="stat-label">Back-end DTI</p>
+              <p class="stat-value mono" id="dti-back" aria-live="polite">—</p>
+              <p class="hint" id="dti-verdict" aria-live="polite"></p>
+            </div>
+            <div class="metric-tile">
+              <p class="stat-label">Front-end (housing / income)</p>
+              <p class="stat-value mono stat-value--sm" id="dti-front" aria-live="polite">—</p>
+            </div>
+            <div class="gauge-wrap" aria-hidden="true">
+              <p class="stat-label">Utilization vs cap</p>
+              <div class="gauge" id="dti-gauge">
+                <div class="gauge-fill" id="dti-gauge-fill"></div>
+              </div>
+              <p class="hint gauge-caption">Back-end DTI relative to your selected maximum.</p>
+            </div>
+          </div>
+          <div class="chart-block">
+            <h3 class="h3">Monthly cash flow picture</h3>
+            <div class="bars" id="debt-bars"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Compare -->
+      <section id="panel-compare" role="tabpanel" aria-labelledby="tab-compare" class="panel" hidden>
+        <p class="panel-intro">Compare two fixed-rate scenarios side by side: payment, upfront costs, life-of-loan totals, and an approximate APR for planning purposes.</p>
+        <div class="grid two">
+          <div class="card offer-card offer-card--a" id="offer-a-card">
+            <div class="card-head">
+              <span class="offer-badge">Offer A</span>
+              <h2>Scenario A</h2>
+            </div>
+            <label for="a-amount">Loan amount</label>
+            <input id="a-amount" type="number" min="0" step="1000" value="380000" />
+            <label for="a-rate">Note rate (%)</label>
+            <input id="a-rate" type="number" inputmode="decimal" min="0" step="0.001" value="6.375" />
+            <label for="a-term">Term (years)</label>
+            <input id="a-term" type="number" min="1" max="40" step="1" value="30" />
+            <label for="a-points">Points (% of loan)</label>
+            <input id="a-points" type="number" inputmode="decimal" min="0" step="0.01" value="0" />
+            <label for="a-fees">Lender + third-party fees ($)</label>
+            <input id="a-fees" type="number" min="0" step="100" value="3200" />
+          </div>
+          <div class="card offer-card offer-card--b" id="offer-b-card">
+            <div class="card-head">
+              <span class="offer-badge offer-badge--b">Offer B</span>
+              <h2>Scenario B</h2>
+            </div>
+            <label for="b-amount">Loan amount</label>
+            <input id="b-amount" type="number" min="0" step="1000" value="380000" />
+            <label for="b-rate">Note rate (%)</label>
+            <input id="b-rate" type="number" inputmode="decimal" min="0" step="0.001" value="6.125" />
+            <label for="b-term">Term (years)</label>
+            <input id="b-term" type="number" min="1" max="40" step="1" value="30" />
+            <label for="b-points">Points (% of loan)</label>
+            <input id="b-points" type="number" inputmode="decimal" min="0" step="0.01" value="0.75" />
+            <label for="b-fees">Lender + third-party fees ($)</label>
+            <input id="b-fees" type="number" min="0" step="100" value="5100" />
+          </div>
+        </div>
+        <div class="card full">
+          <div class="card-head">
+            <h2>Comparison matrix</h2>
+          </div>
+          <div class="table-scroll">
+            <table class="data-table" id="compare-table">
+              <thead>
+                <tr>
+                  <th scope="col">Metric</th>
+                  <th scope="col">Offer A</th>
+                  <th scope="col">Offer B</th>
+                  <th scope="col">Δ (B − A)</th>
+                </tr>
+              </thead>
+              <tbody id="compare-tbody"></tbody>
+            </table>
+          </div>
+          <p class="hint footnote">Fixed-rate amortization model. APR is approximated from rate, points, and disclosed fees for planning only — not a regulatory Loan Estimate APR.</p>
+        </div>
+      </section>
+
+      <!-- Payment -->
+      <section id="panel-payment" role="tabpanel" aria-labelledby="tab-payment" class="panel" hidden>
+        <p class="panel-intro">Compute principal &amp; interest with taxes, insurance, and HOA, preview amortization, and export the full schedule when you need a spreadsheet.</p>
+        <div class="grid two">
+          <div class="card">
+            <div class="card-head">
+              <h2>Loan &amp; escrow</h2>
+            </div>
+            <label for="p-amount">Loan amount</label>
+            <input id="p-amount" type="number" min="0" step="1000" value="380000" />
+            <label for="p-rate">Annual interest rate (%)</label>
+            <input id="p-rate" type="number" inputmode="decimal" min="0" step="0.001" value="6.25" />
+            <label for="p-term">Term (years)</label>
+            <input id="p-term" type="number" min="1" max="40" step="1" value="30" />
+            <label for="p-tax">Property taxes ($/yr)</label>
+            <input id="p-tax" type="number" min="0" step="100" value="4800" />
+            <label for="p-ins">Homeowners insurance ($/yr)</label>
+            <input id="p-ins" type="number" min="0" step="50" value="1400" />
+            <label for="p-hoa">HOA ($/mo)</label>
+            <input id="p-hoa" type="number" min="0" step="25" value="0" />
+          </div>
+          <div class="card card--highlight">
+            <div class="card-head">
+              <h2>Monthly breakdown</h2>
+            </div>
+            <dl class="kv">
+              <div><dt>Principal &amp; interest</dt><dd class="mono" id="out-pi">—</dd></div>
+              <div><dt>Taxes &amp; insurance (1/12)</dt><dd class="mono" id="out-ti">—</dd></div>
+              <div><dt>HOA</dt><dd class="mono" id="out-hoa">—</dd></div>
+              <div class="strong"><dt>Total housing</dt><dd class="mono" id="out-total">—</dd></div>
+            </dl>
+            <div class="donut-wrap">
+              <canvas id="pay-donut" width="240" height="240" aria-label="Payment mix chart"></canvas>
+              <ul class="legend" id="pay-legend"></ul>
+            </div>
+          </div>
+        </div>
+        <div class="card full">
+          <div class="flex-between">
+            <div class="card-head card-head--flush">
+              <h2>Amortization schedule</h2>
+            </div>
+            <div class="actions">
+              <label for="sched-months" class="inline-label">Show first</label>
+              <select id="sched-months">
+                <option value="12">12 months</option>
+                <option value="24">24 months</option>
+                <option value="36" selected>36 months</option>
+                <option value="60">60 months</option>
+              </select>
+              <button type="button" class="btn secondary" id="export-csv">Export full schedule (CSV)</button>
+            </div>
+          </div>
+          <div class="table-scroll">
+            <table class="data-table" id="sched-table">
+              <thead>
+                <tr>
+                  <th scope="col">#</th>
+                  <th scope="col">Payment</th>
+                  <th scope="col">Principal</th>
+                  <th scope="col">Interest</th>
+                  <th scope="col">Balance</th>
+                </tr>
+              </thead>
+              <tbody id="sched-tbody"></tbody>
+            </table>
+          </div>
+          <dl class="kv inline-summary">
+            <div><dt>Payments (term)</dt><dd class="mono" id="sum-n">—</dd></div>
+            <div><dt>Total interest</dt><dd class="mono" id="sum-interest">—</dd></div>
+            <div><dt>Total paid (P&amp;I)</dt><dd class="mono" id="sum-paid">—</dd></div>
+          </dl>
+        </div>
+      </section>
+
+      <!-- Closing -->
+      <section id="panel-closing" role="tabpanel" aria-labelledby="tab-closing" class="panel" hidden>
+        <p class="panel-intro">Rough order-of-magnitude closing costs from price, loan, and a regional band. Use it to set expectations before you receive firm disclosures.</p>
+        <div class="grid two">
+          <div class="card">
+            <div class="card-head">
+              <h2>Transaction</h2>
+            </div>
+            <label for="c-price">Purchase price</label>
+            <input id="c-price" type="number" min="0" step="1000" value="475000" />
+            <label for="c-loan">Loan amount</label>
+            <input id="c-loan" type="number" min="0" step="1000" value="380000" />
+            <label for="c-region">Location band</label>
+            <select id="c-region">
+              <option value="low">Lower-cost / rural</option>
+              <option value="mid" selected>Typical metro</option>
+              <option value="high">High-cost / tax-heavy</option>
+            </select>
+            <label for="c-override">Recording &amp; transfer override (% of price)</label>
+            <input id="c-override" type="number" inputmode="decimal" step="0.05" value="" placeholder="Auto from band" />
+          </div>
+          <div class="card card--closing-total">
+            <div class="card-head">
+              <h2>Estimated cash to close</h2>
+            </div>
+            <p class="closing-hero mono" id="c-total" aria-live="polite">—</p>
+            <p class="hint">Illustrative total — not a replacement for a Loan Estimate or Closing Disclosure.</p>
+            <ul class="breakdown" id="c-breakdown"></ul>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="app-footer">
+      <div class="wrap app-footer__inner">
+        <p><strong>Disclaimer:</strong> Mortgage Suite provides educational estimates only. Underwriting rules, APR, taxes, insurance, and fees vary by lender and jurisdiction. Always rely on official loan disclosures from your loan officer.</p>
+        <p class="app-footer__meta">Static web application · No account or data leaves your browser</p>
+      </div>
+    </footer>
+  </div>
+
+  <script src="app.js" defer></script>
+</body>
+</html>
